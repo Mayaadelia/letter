@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Little Birthday Surprise</title>
+<meta name="claude:search" content="A birthday surprise web page for Bogdan with a starry night sky, falling stars and greetings in Kazakh and German. Visitors press buttons to open the surprise and read a personal message. A digital birthday card.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a0e27;--plum:#1a0b2e;--gold:#ffd700;--pink:#ffb6c1;--star:#fff8dc;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:Poppins,system-ui,sans-serif;font-weight:300;color:var(--star);background:linear-gradient(var(--navy),var(--plum)) fixed var(--navy);line-height:1.8;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{z-index:0}#fx{z-index:20}
+section{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 20px}
+h1{font:700 clamp(3.2rem,13vw,7.5rem)/1.15 var(--serif);background:linear-gradient(100deg,#fff1a8,var(--gold),#ffcf8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font:italic 500 clamp(1.35rem,5vw,2rem)/1.4 var(--serif);color:var(--pink);margin:8px 0 36px}
+.btn{min-height:48px;padding:12px 28px;border:0;border-radius:99px;font:500 1rem Poppins,sans-serif;color:var(--plum);background:linear-gradient(100deg,var(--gold),var(--pink));box-shadow:0 0 22px #ffd70055;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:scale(1.05);box-shadow:0 0 38px #ffd700aa}
+button:focus-visible{outline:3px solid var(--star);outline-offset:4px}
+.card,.box{width:min(640px,100%);border:1px solid #ffd70066;border-radius:28px;padding:clamp(24px,6vw,48px)}
+.card{background:#ffffff0d;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.flag{font-size:2.8rem}
+h2{font:700 clamp(2.2rem,8vw,3.6rem)/1.2 var(--serif);color:var(--gold)}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.divider:after{transform:scaleX(-1)}
+h3{font:500 clamp(1.4rem,5vw,1.9rem)/1.4 var(--serif);color:var(--pink);margin-bottom:14px}
+.card .btn{margin-top:28px}
+/* muncul bertahap */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+.reveal.show{opacity:1;transform:none}
+/* modal */
+dialog{margin:auto;width:min(640px,calc(100% - 24px));max-height:90vh;max-height:90dvh;border:0;background:none;color:var(--star);opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s}
+dialog[open]{display:flex;flex-direction:column}
+dialog.in{opacity:1;transform:none}
+dialog::backdrop{background:#05061299;backdrop-filter:blur(5px)}
+.box{position:relative;overflow-y:auto;background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent) 0 0/130px 150px,radial-gradient(1px 1px at 70% 80%,#ffd700 50%,transparent) 0 0/170px 110px,linear-gradient(160deg,#11163a,#220f3a);box-shadow:inset 0 0 30px #ffd70022}
+.box p{margin-bottom:18px}
+.close{position:absolute;z-index:2;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #ffd70066;background:#11163a;color:var(--gold);font-size:1.6rem;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.close:hover{transform:scale(1.1);box-shadow:0 0 18px #ffd700aa}
+.box h3{padding-top:24px}
+#fxm{z-index:3}
+/* halaman 25 & kue: tersembunyi sampai tombol di surat diklik */
+#age,#cake,body.party #home,body.party #wish{display:none}
+body.party #age,body.party #cake{display:flex}
+#back{margin-top:20px}
+#num{position:static;pointer-events:auto;cursor:pointer;width:min(420px,100%);height:auto}
+#cake svg{width:min(420px,100%);height:auto;overflow:visible}
+.gear{fill:#b8912f;stroke:var(--gold);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:spin 13s linear infinite}
+.g2{animation-duration:11s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.layer{opacity:0}
+.show .layer{animation:drop .8s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes drop{from{opacity:0;transform:translateY(-90px)}to{opacity:1;transform:none}}
+.flame{fill:#ffb347;transform-box:fill-box;transform-origin:bottom;animation:flick .5s ease-in-out infinite alternate;transition:opacity .5s}
+@keyframes flick{to{transform:scale(.8,1.15) rotate(4deg)}}
+.out .flame{opacity:0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.layer{opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+<!-- Section 1: pembuka -->
+<section id="home">
+  <h1 class="reveal">Hey Bogdan,</h1>
+  <p class="sub reveal" lang="en" style="transition-delay:.5s">this little surprise is for you</p>
+  <div class="reveal" style="transition-delay:1s"><button class="btn" id="open" lang="en">✨ Open Your Surprise ✨</button></div>
+</section>
+
+<!-- Section 2: ucapan -->
+<section id="wish">
+  <div class="card reveal">
+    <div class="flag reveal">🇰🇿</div>
+    <h2 class="reveal" lang="kk">Туған күнің құтты болсын!</h2>
+    <div class="divider reveal">⭐</div>
+    <h3 class="reveal">Hey Bogdan, alles Gute zum Geburtstag! 🎉</h3>
+    <p class="reveal">Ich wünsche dir ganz viel Glück, Gesundheit und viele schöne Erlebnisse im neuen Lebensjahr!</p>
+    <div class="reveal"><button class="btn" id="msg" lang="en">💌 A little message for you</button></div>
+  </div>
+</section>
+<!-- Istimewa: rasi bintang 25 -->
+<section id="age">
+  <canvas id="num" width="420" height="220" role="img" aria-label="25 aus Sternen"></canvas>
+  <h2 class="reveal">25 Jahre!</h2>
+  <h3 class="reveal">Ein Vierteljahrhundert voller Neugier ✨</h3>
+</section>
+
+<!-- Penutup: kue mesin -->
+<section id="cake">
+  <h2 class="reveal">Wünsch dir was!</h2>
+  <div class="reveal" id="machine">
+    <svg viewBox="0 0 360 350" role="img" aria-label="Geburtstagstorte auf Zahnrädern">
+      <path class="gear g2" data-g="88,290,44,11"/><path class="gear" data-g="180,290,52,13"/><path class="gear g2" data-g="272,290,44,11"/>
+      <rect x="55" y="230" width="250" height="12" rx="6" fill="#8890b5"/>
+      <g class="layer" style="animation-delay:.3s"><rect x="80" y="170" width="200" height="60" rx="10" fill="#ffb6c1"/><path d="M80 188q20 18 40 0t40 0t40 0t40 0t40 0v-8q0-10-10-10H90q-10 0-10 10z" fill="#fff8dc"/></g>
+      <g class="layer" style="animation-delay:.9s"><rect x="108" y="120" width="144" height="50" rx="10" fill="#c89bff"/><path d="M108 134q18 16 36 0t36 0t36 0t36 0v-4q0-10-10-10H118q-10 0-10 10z" fill="#fff8dc"/></g>
+      <g class="layer" style="animation-delay:1.5s"><path d="M135 80q0-14 15-14t15 14q0 10-30 40h30M225 66h-28v24q30-6 30 13t-32 16" fill="none" stroke="#ffd700" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><ellipse class="flame" cx="150" cy="46" rx="7" ry="13"/><ellipse class="flame" cx="210" cy="46" rx="7" ry="13"/></g>
+    </svg>
+  </div>
+  <button class="btn" id="blow">🌬️ Kerzen auspusten</button>
+  <button class="btn" id="back">💌 Zurück zum Brief</button>
+</section>
+</main>
+
+<!-- Section 3: pesan personal -->
+<dialog id="modal" aria-label="Pesan untuk Bogdan">
+  <button class="close" aria-label="Close">×</button>
+  <div class="box">
+    <h3>Hey Bogdan, alles Gute zum Geburtstag! 🎉</h3>
+    <p>Ich wünsche dir ganz viel Glück, Gesundheit und viele schöne Erlebnisse im neuen Lebensjahr!</p>
+    <p>Ich wollte dir auch einfach mal Danke sagen. Danke, dass du mir so viel hilfst, dir Zeit nimmst und mir immer wieder neue Dinge zeigst. Ich finde es echt toll, wie viel ich durch dich lernen kann.</p>
+    <p>Du hast mir geholfen, etwas aufzubauen, mit dem andere lernen können. Aber dabei habe ich selbst auch unglaublich viel gelernt.</p>
+    <p>Ich hoffe, dass du deine Neugier und Begeisterung für neue Dinge nie verlierst und immer das machen kannst, was dir Freude bereitet.</p>
+    <p>Ich bin wirklich froh, dass wir uns kennengelernt haben. Danke für alles und genieß deinen Tag! 😊</p>
+    <p>Alles Gute und lass dich feiern! 🎂</p>
+    <button class="btn" id="toParty">🎂 Zu deiner 25-Feier</button>
+  </div>
+  <canvas id="fxm" aria-hidden="true"></canvas>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sky=$('#sky'),fx=$('#fx'),fxm=$('#fxm'),modal=$('#modal');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let W,H,stars=[],shoot=null,bits=[],trail=[];
+
+function resize(){
+  W=innerWidth;H=innerHeight;
+  const d=Math.min(devicePixelRatio||1,2);
+  for(const c of[sky,fx,fxm]){c.width=W*d;c.height=H*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}
+  stars=Array.from({length:Math.min(220,W*H/5000)},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(.4,1.6),p:rnd(0,7),v:rnd(.02,.12)}));
+}
+addEventListener('resize',resize);resize();
+
+// gambar bintang lima sudut
+function star(g,x,y,r,rot,color,alpha){
+  g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=alpha;g.fillStyle=color;g.beginPath();
+  for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.45:r;g.lineTo(Math.sin(a)*q,-Math.cos(a)*q)}
+  g.closePath();g.fill();g.restore();
+}
+
+// hujan bintang (~3 detik); di dalam modal digambar di kanvas modal
+function confetti(){
+  if(calm)return;
+  const colors=['#ffd700','#ffb6c1','#ffffff','#add8e6'];
+  bits=Array.from({length:130},()=>({x:rnd(0,W),y:rnd(-H*.6,-10),vy:rnd(.6,1.1)*H/115,vx:rnd(-1,1),r:rnd(5,12),a:rnd(0,7),s:rnd(-.12,.12),c:colors[rnd(0,4)|0],end:performance.now()+3000}));
+}
+
+function frame(t){
+  const s=sky.getContext('2d');s.clearRect(0,0,W,H);
+  for(const p of stars){
+    if(!calm){p.y-=p.v;if(p.y<0)p.y=H}
+    s.globalAlpha=calm?.7:.55+.45*Math.sin(t/600+p.p);
+    s.fillStyle='#fff8dc';s.beginPath();s.arc(p.x,p.y,p.r,0,7);s.fill();
+  }
+  s.globalAlpha=1;
+  // bintang jatuh sesekali
+  if(!calm&&!shoot&&Math.random()<.004)shoot={x:rnd(W*.2,W),y:rnd(0,H*.4),l:1};
+  if(shoot){
+    const{x,y,l}=shoot,g=s.createLinearGradient(x,y,x+90,y-45);
+    g.addColorStop(0,`rgba(255,248,220,${l})`);g.addColorStop(1,'transparent');
+    s.strokeStyle=g;s.lineWidth=2;s.beginPath();s.moveTo(x,y);s.lineTo(x+90,y-45);s.stroke();
+    shoot.x-=9;shoot.y+=4.5;shoot.l-=.018;if(shoot.l<=0)shoot=null;
+  }
+  const a=fx.getContext('2d'),m=fxm.getContext('2d');
+  a.clearRect(0,0,W,H);m.clearRect(0,0,W,H);
+  const g=modal.open?m:a;
+  bits=bits.filter(b=>t<b.end&&b.y<H+20);
+  for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.a+=b.s;star(g,b.x,b.y,b.r,b.a,b.c,Math.min(1,(b.end-t)/500))}
+  trail=trail.filter(p=>(p.l-=.03)>0);
+  for(const p of trail)star(a,p.x,p.y+=.6,4*p.l,p.l*3,'#ffd700',p.l*.8);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// jejak kursor, hanya desktop
+let last=0;
+if(!calm&&matchMedia('(pointer: fine)').matches)addEventListener('mousemove',e=>{
+  if(e.timeStamp-last>60){last=e.timeStamp;trail.push({x:e.clientX,y:e.clientY,l:1})}
+});
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}
+}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach((el,i)=>{
+  if(el.closest('#wish'))el.style.transitionDelay=Math.max(0,i-4)*.15+'s';
+  io.observe(el);
+});
+
+// bintang berkumpul membentuk angka 25 (ketuk untuk mengulang)
+const num=$('#num'),ng=num.getContext('2d');
+ng.font='700 210px Georgia,serif';ng.textAlign='center';ng.fillText('25',210,185);
+const px=ng.getImageData(0,0,420,220).data,dots=[];
+for(let y=4;y<220;y+=9)for(let x=4;x<420;x+=9)if(px[(y*420+x)*4+3]>128)dots.push({tx:x,ty:y});
+const scatter=()=>dots.forEach(p=>{p.x=calm?p.tx:rnd(0,420);p.y=calm?p.ty:rnd(0,220)});
+function drawNum(t){
+  ng.clearRect(0,0,420,220);
+  dots.forEach((p,i)=>{p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035;star(ng,p.x,p.y,5,0,i%4?'#ffd700':'#ffb6c1',calm?1:.75+.25*Math.sin(t/300+i))});
+  requestAnimationFrame(drawNum);
+}
+ng.clearRect(0,0,420,220);scatter();
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();scatter();confetti();requestAnimationFrame(drawNum)}},{threshold:.6}).observe(num);
+num.onclick=scatter;
+
+// bentuk roda gigi: x, y, radius, jumlah gigi
+document.querySelectorAll('[data-g]').forEach(el=>{
+  const[x,y,r,n]=el.dataset.g.split(',').map(Number);
+  let d='';
+  for(let i=0;i<n*4;i++){const a=i*Math.PI/(n*2),q=i%4<2?r:r-9;d+=(i?'L':'M')+(x+q*Math.cos(a))+' '+(y+q*Math.sin(a))}
+  const h=r*.3;
+  el.setAttribute('d',d+`ZM${x-h} ${y}a${h} ${h} 0 1 0 ${2*h} 0a${h} ${h} 0 1 0 ${-2*h} 0`);
+  el.setAttribute('fill-rule','evenodd');
+});
+$('#blow').onclick=()=>{
+  const out=$('#machine').classList.toggle('out');
+  $('#blow').textContent=out?'🔥 Wieder anzünden':'🌬️ Kerzen auspusten';
+  if(out)confetti();
+};
+
+$('#open').onclick=()=>{
+  confetti();
+  setTimeout(()=>$('#wish').scrollIntoView({behavior:calm?'auto':'smooth'}),calm?0:3000);
+};
+$('#msg').onclick=()=>{
+  modal.showModal();$('.box').scrollTop=0;
+  requestAnimationFrame(()=>modal.classList.add('in'));
+  confetti();
+};
+function closeModal(then){
+  modal.classList.remove('in');bits=[];
+  setTimeout(()=>{modal.close();if(typeof then==='function')then()},calm?0:350);
+}
+// pindah halaman
+function party(on){
+  document.body.classList.toggle('party',on);
+  scrollTo({top:0,behavior:'instant'});
+}
+$('#toParty').onclick=()=>closeModal(()=>party(true));
+$('#back').onclick=()=>{party(false);$('#msg').click()};
+$('.close').onclick=()=>closeModal();
+modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
+modal.onclick=e=>{if(e.target===modal)closeModal()};
+</script>
+</body>
+</html>
